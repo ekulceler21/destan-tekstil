@@ -264,7 +264,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- WebP görsel yolu: ürün görselleri .webp olarak, jpeg yedeğiyle kullanılır ---
     function webpYolu(path) {
-        return path ? path.replace(/\.jpe?g$/i, '.webp') : path;
+        if (!path) return path;
+        const normalized = path.replace(/\.jpe?g$/i, '.webp');
+        const yenilenenWebp = new Set([
+            'onluk-siyah',
+            'penuar-sac-kesim-penuari-gold',
+            'havlu-30x50-siyah-beyaz',
+            'giyim-polar-ceket-siyah'
+        ]);
+        const yenilenenJpeg = new Set([
+            'giyim-bornoz',
+            'giyim-boya-kimonosu',
+            'giyim-calisma-yelegi-siyah',
+            'giyim-calisma-yelegi-siyah-arka',
+            'giyim-calisma-yelegi-siyah-yan',
+            'giyim-estetisyen-formasi-beyaz',
+            'giyim-polar-ceket-gri',
+            'giyim-polar-ceket-gri-arka',
+            'giyim-polar-ceket-siyah-arka',
+            'havlu-30x50-renk-secenekleri',
+            'havlu-30x50-siyah-beyaz-gri',
+            'havlu-ayak-havlusu-beyaz',
+            'havlu-gri',
+            'havlu-lazer-epilasyon-antrasit',
+            'onluk-beyaz',
+            'onluk-krem',
+            'onluk-pembe',
+            'penuar-fon-penuari-siyah-kisa',
+            'penuar-fon-penuari-siyah-omuzluk',
+            'penuar-sac-kesim-penuari-beyaz',
+            'penuar-sac-kesim-penuari-gri',
+            'penuar-sac-kesim-penuari-siyah'
+        ]);
+        const ad = normalized.split('/').pop().replace(/\.webp$/i, '');
+        if (yenilenenWebp.has(ad)) return `img/cekimi-${ad}.webp`;
+        if (yenilenenJpeg.has(ad)) return `img/cekimi-${ad}.jpg`;
+        return normalized;
     }
 
     function webpDizisi(arr) {
@@ -337,7 +372,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="product-card">
                 ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
                 <a href="urun.html?id=${product.id}">
-                    ${imageHtml}
+                    <div class="product-card__visual">
+                        ${imageHtml}
+                        <img class="product-card__brand" src="img/logo-navbar.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                    </div>
                     <div class="product-info">
                         <h3 class="product-title">${product.name}</h3>
                         ${colorInfo}

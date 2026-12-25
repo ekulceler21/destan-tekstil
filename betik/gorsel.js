@@ -1,6 +1,5 @@
 import { readdirSync, mkdirSync, copyFileSync, existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, parse, extname } from 'node:path';
-import sharp from 'sharp';
 
 const srcDir = join(process.cwd(), 'img');
 const outDir = join(process.cwd(), 'dist', 'img');
@@ -35,10 +34,8 @@ for (const file of files) {
     }
 
     if (file === 'Destan_Tekstil_Logo_Transparan.png') {
-      // Logo kayıpsız (lossless) PNG olarak korunur — boyut değiştirilmez.
-      await sharp(inPath)
-        .png({ compressionLevel: 9 })
-        .toFile(outPath);
+      // Transparan logo piksel piksel korunur.
+      copyFileSync(inPath, outPath);
       console.log(`LOGO     ${file.padEnd(48)} ${fmtMB(inBytes)} → ${fmtMB(statSync(outPath).size)}`);
       continue;
     }
@@ -48,6 +45,11 @@ for (const file of files) {
     // NOT: Kalite dosya boyutundan önemlidir. Çözünürlük KÜÇÜLTÜLMEZ
     // (resize uygulanmaz) ve zarar verici sıkıştırma yapılmaz.
     if (ext === '.webp' || ext === '.jpeg' || ext === '.jpg') {
+      if (file.startsWith('cekimi-') && ext === '.jpg') {
+        copyFileSync(inPath, outPath);
+        console.log(`ÇEKİM    ${file.padEnd(48)} ${fmtMB(inBytes)} → ${fmtMB(inBytes)}`);
+        continue;
+      }
       const webpFile = file.replace(/\.jpe?g$/i, '').replace(/\.webp$/i, '') + '.webp';
       const webpOut = join(outDir, webpFile);
 
@@ -61,6 +63,7 @@ for (const file of files) {
 
       // Ana sayfa kategori banner'ları en yüksek kalitede korunur.
       const yuksekKalite = BANNER_HI.includes(file);
+      const { default: sharp } = await import('sharp');
       const webpBuffer = await sharp(inPath)
         .rotate()
         .webp({ quality: yuksekKalite ? BANNER_QUALITY : WEBP_QUALITY })
