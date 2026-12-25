@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 'polar-ceket',
-            category: 'giyim',
+            category: 'polar',
             name: 'Polar Ceket',
             price: 299.90,
             description: 'Soğuk çalışma ortamlarında sıcak tutan, hafif ve dayanıklı kumaş yapısına sahip kurumsal polar ceket. Gri ve siyah renk seçenekleri mevcuttur.',
@@ -364,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.kategori-btn').forEach(btn => {
                 btn.classList.toggle('aktif', btn.dataset.kategori === (kategori || 'tumu'));
             });
-            allProductsGrid.innerHTML = filtered.map(renderProductCard).join('');
+            allProductsGrid.innerHTML = filtered.length ? filtered.map(renderProductCard).join('') : `<div class="collection-empty"><span class="collection-empty__mark" aria-hidden="true">T</span><h2>${D().kategori(kategori)}</h2><p>${D().cevir('campaign.pendingBody')}</p><a class="text-link" href="https://wa.me/${String(window.SITE_AYARLAR?.whatsappNumara || '').replace(/\D/g, '')}" target="_blank" rel="noopener">${D().cevir('atelier.contact')} ↗</a></div>`;
         }
     }
 
