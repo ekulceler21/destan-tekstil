@@ -5,8 +5,6 @@ const srcDir = join(process.cwd(), 'img');
 const outDir = join(process.cwd(), 'dist', 'img');
 
 const WEBP_QUALITY = 93;
-const BANNER_QUALITY = 95;
-const BANNER_HI = ['001.webp', '002.webp', '003.webp', '004.webp'];
 
 function fmtMB(bytes) {
   return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
@@ -61,19 +59,17 @@ for (const file of files) {
         continue;
       }
 
-      // Ana sayfa kategori banner'ları en yüksek kalitede korunur.
-      const yuksekKalite = BANNER_HI.includes(file);
       const { default: sharp } = await import('sharp');
       const webpBuffer = await sharp(inPath)
         .rotate()
-        .webp({ quality: yuksekKalite ? BANNER_QUALITY : WEBP_QUALITY })
+        .webp({ quality: WEBP_QUALITY })
         .toBuffer();
       writeFileSync(webpOut, webpBuffer);
 
       // Kaynak img/ klasörüne ASLA YAZILMAZ: orijinal görseller bozulmadan
       // korunur. Sıkıştırma yalnızca dist/img çıktısına uygulanır.
 
-      console.log(`WEBP     ${webpFile.padEnd(48)} ${fmtMB(inBytes)} → ${fmtMB(webpBuffer.length)}${yuksekKalite ? ' [YÜKSEK KALİTE]' : ''}`);
+      console.log(`WEBP     ${webpFile.padEnd(48)} ${fmtMB(inBytes)} → ${fmtMB(webpBuffer.length)}`);
       continue;
     }
 

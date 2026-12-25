@@ -31,6 +31,11 @@
 .campaign__product { position:absolute; bottom:7%; right:5%; z-index:2; display:flex; gap:22px; padding:18px 24px; align-items:center; border:1px solid #ffffff70; background:#302e2860; backdrop-filter:blur(12px); font-size:14px; }
 .campaign__product > span:first-child { font-size:23px; border-right:1px solid #ffffff50; padding-right:20px; }
 .campaign__product small { display:block; font-size:11px; margin-top:5px; color:#e5ddd2; }
+.editorial-marquee { overflow:hidden; background:var(--accent); color:#242525; border-top:1px solid #ffbd86; border-bottom:1px solid #c86113; }
+.editorial-marquee__track { display:flex; width:max-content; animation:editorial-marquee 28s linear infinite; }
+.editorial-marquee__group { display:flex; align-items:center; gap:26px; min-height:62px; padding:0 26px; white-space:nowrap; font:600 12px var(--font-body); letter-spacing:.16em; text-transform:uppercase; }
+.editorial-marquee__group i { font-style:normal; font-size:16px; color:#fff0e5; }
+@keyframes editorial-marquee { to { transform:translateX(-50%); } }
 .collection-section { padding:85px 5%; max-width:1600px; margin:auto; }
 .editorial-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:32px; }
 .editorial-heading h2 { font:400 clamp(32px,4.2vw,56px)/1.1 Georgia,serif; letter-spacing:-.04em; }
@@ -63,7 +68,7 @@
 .journal-banner h2 { font:400 clamp(52px,7vw,100px)/1.05 Georgia,serif; letter-spacing:-.04em; margin-bottom:35px; }
 .journal-banner .atelier-eyebrow { color:#eee; }
 .brand-intro { display:none; }
-.brand-intro.is-visible { display:flex; position:fixed; inset:0; z-index:2000; background:#252625; align-items:center; justify-content:center; flex-direction:column; gap:20px; pointer-events:none; animation:brand-out .7s 1s forwards; }
+.brand-intro.is-visible { display:flex; position:fixed; inset:0; z-index:2000; background:linear-gradient(90deg,#171715c9,#24211cb8),url('../img/editorial-havlu.webp') center / cover no-repeat; align-items:center; justify-content:center; flex-direction:column; gap:20px; pointer-events:none; animation:brand-out .7s 1s forwards; }
 .brand-intro span { color:#f58220; font:clamp(40px,9vw,110px) Georgia,serif; letter-spacing:.26em; padding-left:.26em; }
 .brand-intro small { font:10px Arial,sans-serif; letter-spacing:.35em; color:#cbc6bc; }
 .brand-intro i { width:70px; height:1px; background:#f58220; margin-top:18px; }
@@ -140,12 +145,13 @@
 .editorial-home .header-container .logo::after { display:none; }
 .brand-intro.is-visible span {
   display:block;
-  width:min(420px,72vw);
-  height:220px;
+  width:min(520px,84vw);
+  height:260px;
   font-size:0;
   background:url('../img/Destan_Tekstil_Logo_Transparan.png') center / contain no-repeat;
+  filter:drop-shadow(0 8px 24px #000b);
 }
-.brand-intro small { color:#f0b276; }
+.brand-intro small { color:#fff0e2; text-shadow:0 2px 12px #000; }
 .curated-card__image, .category-tile > img, .product-image { background:#343434; }
 .curated-card__image { padding:0; }
 .curated-card__image img, .category-tile > img, .product-image { object-fit:cover; padding:0; }
@@ -181,4 +187,5 @@
 @media(prefers-reduced-motion:reduce) {
   .brand-intro.is-visible { display:none; }
   .campaign__image { transform:none; transition:none; }
+  .editorial-marquee__track { animation:none; }
 }
