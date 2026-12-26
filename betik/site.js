@@ -1,3 +1,57 @@
+// Yayınlanan görsellerin adresi içerik değiştikçe yenilenir.
+function surumluGorsel(path) {
+    const version = window.DESTAN_GORSEL_SURUMU;
+    return version ? `${path}?v=${version}` : path;
+}
+
+// Önceki sepet kayıtlarında bulunan eski fotoğraf adlarını da dönüştürür.
+function webpYolu(path) {
+    if (!path) return path;
+    const normalized = path.split('?')[0].replace(/\.jpe?g$/i, '.webp');
+    const yenilenenWebp = new Set([
+        'onluk-siyah',
+        'penuar-sac-kesim-penuari-gold',
+        'havlu-30x50-siyah-beyaz',
+        'giyim-polar-ceket-siyah'
+    ]);
+    const yenilenenJpeg = new Set([
+        'giyim-bornoz',
+        'giyim-boya-kimonosu',
+        'giyim-calisma-yelegi-siyah',
+        'giyim-calisma-yelegi-siyah-arka',
+        'giyim-calisma-yelegi-siyah-yan',
+        'giyim-estetisyen-formasi-beyaz',
+        'giyim-polar-ceket-gri',
+        'giyim-polar-ceket-gri-arka',
+        'giyim-polar-ceket-siyah-arka',
+        'havlu-30x50-renk-secenekleri',
+        'havlu-30x50-siyah-beyaz-gri',
+        'havlu-ayak-havlusu-beyaz',
+        'havlu-gri',
+        'havlu-lazer-epilasyon-antrasit',
+        'onluk-beyaz',
+        'onluk-krem',
+        'onluk-pembe',
+        'penuar-fon-penuari-siyah-kisa',
+        'penuar-fon-penuari-siyah-omuzluk',
+        'penuar-sac-kesim-penuari-beyaz',
+        'penuar-sac-kesim-penuari-gri',
+        'penuar-sac-kesim-penuari-siyah'
+    ]);
+    const ad = normalized.split('/').pop().replace(/^cekimi-/, '').replace(/\.webp$/i, '');
+    if (yenilenenWebp.has(ad)) return surumluGorsel(`img/cekimi-${ad}.webp`);
+    if (yenilenenJpeg.has(ad)) return surumluGorsel(`img/cekimi-${ad}.jpg`);
+    return normalized;
+}
+
+
+function kucukGorselYolu(path) {
+    const fullPath = webpYolu(path);
+    if (!window.DESTAN_GORSEL_SURUMU || !fullPath || !fullPath.startsWith('img/cekimi-')) return fullPath;
+    const filename = fullPath.split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
+    return surumluGorsel(`img/kucuk-${filename}.webp`);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- Çeviri yardımcıları ---
@@ -262,46 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return map[color] || '#f97316';
     }
 
-    // --- WebP görsel yolu: ürün görselleri .webp olarak, jpeg yedeğiyle kullanılır ---
-    function webpYolu(path) {
-        if (!path) return path;
-        const normalized = path.replace(/\.jpe?g$/i, '.webp');
-        const yenilenenWebp = new Set([
-            'onluk-siyah',
-            'penuar-sac-kesim-penuari-gold',
-            'havlu-30x50-siyah-beyaz',
-            'giyim-polar-ceket-siyah'
-        ]);
-        const yenilenenJpeg = new Set([
-            'giyim-bornoz',
-            'giyim-boya-kimonosu',
-            'giyim-calisma-yelegi-siyah',
-            'giyim-calisma-yelegi-siyah-arka',
-            'giyim-calisma-yelegi-siyah-yan',
-            'giyim-estetisyen-formasi-beyaz',
-            'giyim-polar-ceket-gri',
-            'giyim-polar-ceket-gri-arka',
-            'giyim-polar-ceket-siyah-arka',
-            'havlu-30x50-renk-secenekleri',
-            'havlu-30x50-siyah-beyaz-gri',
-            'havlu-ayak-havlusu-beyaz',
-            'havlu-gri',
-            'havlu-lazer-epilasyon-antrasit',
-            'onluk-beyaz',
-            'onluk-krem',
-            'onluk-pembe',
-            'penuar-fon-penuari-siyah-kisa',
-            'penuar-fon-penuari-siyah-omuzluk',
-            'penuar-sac-kesim-penuari-beyaz',
-            'penuar-sac-kesim-penuari-gri',
-            'penuar-sac-kesim-penuari-siyah'
-        ]);
-        const ad = normalized.split('/').pop().replace(/\.webp$/i, '');
-        if (yenilenenWebp.has(ad)) return `img/cekimi-${ad}.webp`;
-        if (yenilenenJpeg.has(ad)) return `img/cekimi-${ad}.jpg`;
-        return normalized;
-    }
-
     function webpDizisi(arr) {
         return (arr || []).map(webpYolu);
     }
@@ -363,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Ürün Render Etme ---
     function renderProductCard(product) {
         const imageHtml = (product.images && product.images.length > 0)
-            ? `<img src="${product.images[0]}" alt="${product.name}" class="product-image" loading="lazy" decoding="async" onerror="gorselWebpYedek(this)">`
+            ? `<img src="${kucukGorselYolu(product.images[0])}" data-full-image="${product.images[0]}" alt="${product.name}" class="product-image" loading="eager" decoding="async" onerror="gorselWebpYedek(this)">`
             : `<div class="product-image product-image-placeholder"><svg class="icon" aria-hidden="true"><use href="#icon-tshirt"></use></svg><span>${D().cevir('k.gorsel')}</span></div>`;
         const colorInfo = product.renk
             ? `<p class="product-colors">${D().cevir('u.renkKisa')}: <span class="color-swatch" style="background-color:${colorHex(product.renk)}"></span>${yerelRenk(product.renk)}</p>`
@@ -374,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <a href="urun.html?id=${product.id}">
                     <div class="product-card__visual">
                         ${imageHtml}
-                        <img class="product-card__brand" src="img/logo-navbar.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img class="product-card__brand" src="${surumluGorsel('img/logo-navbar.png')}" alt="" aria-hidden="true" loading="eager" decoding="async">
                     </div>
                     <div class="product-info">
                         <h3 class="product-title">${product.name}</h3>
@@ -465,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const thumbnailContainer = document.getElementById('thumbnail-container');
         if (thumbnailContainer) {
             thumbnailContainer.innerHTML = product.images.map(imgSrc => `
-                <img src="${imgSrc}" alt="${D().cevir('u.kucukGorsel')}" class="thumbnail" data-full-image="${imgSrc}" loading="lazy" decoding="async" onerror="gorselWebpYedek(this)">
+                <img src="${kucukGorselYolu(imgSrc)}" alt="${D().cevir('u.kucukGorsel')}" class="thumbnail" data-full-image="${imgSrc}" loading="eager" decoding="async" onerror="gorselWebpYedek(this)">
             `).join('');
             thumbnailContainer.querySelectorAll('.thumbnail').forEach(thumbnail => {
                 thumbnail.addEventListener('click', () => {
@@ -673,6 +687,10 @@ function gorselYok(el) {
 
 // --- WebP öncelikli: webp yüklenemezse yedek görsel (kart) ---
 function gorselWebpYedek(el) {
+    if (el.dataset.fullImage && el.getAttribute('src') !== el.dataset.fullImage) {
+        el.src = el.dataset.fullImage;
+        return;
+    }
     gorselYok(el);
 }
 
@@ -683,6 +701,10 @@ function gorselWebpYedekAna(el) {
 
 // --- WebP öncelikli yedek (sepet kart görseli) ---
 function gorselWebpYedekSepet(el) {
+    if (el.dataset.fullImage && el.getAttribute('src') !== el.dataset.fullImage) {
+        el.src = el.dataset.fullImage;
+        return;
+    }
     if (el && el.parentNode) {
         el.outerHTML = '<div class="cart-item-image cart-image-placeholder"><svg class="icon" aria-hidden="true"><use href="#icon-tshirt"></use></svg></div>';
     }

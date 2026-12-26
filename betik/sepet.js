@@ -82,7 +82,7 @@
                 const sizeText = item.size ? `${D().cevir('s.beden')}${item.size}` : '';
                 const colorText = yerelRenk(item) ? `${D().cevir('s.renk')}${yerelRenk(item)}` : '';
                 const imageHtml = item.image
-                    ? `<img src="${item.image}" alt="${yerelAd(item)}" class="cart-item-image" onerror="gorselWebpYedekSepet(this)">`
+                    ? `<img src="${kucukGorselYolu(item.image)}" data-full-image="${webpYolu(item.image)}" alt="${yerelAd(item)}" class="cart-item-image" onerror="gorselWebpYedekSepet(this)">`
                     : `<div class="cart-item-image cart-image-placeholder"><svg class="icon" aria-hidden="true"><use href="#icon-tshirt"></use></svg></div>`;
                 cartItemDiv.innerHTML = `
                     ${imageHtml}
